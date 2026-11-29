@@ -5570,7 +5570,7 @@ fn empty_matched_choice_does_not_import_fallback_numfmt() {
         r#"<w:numbering {W_NS} xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><mc:AlternateContent><mc:Choice Requires="w14"></mc:Choice><mc:Fallback><w:numFmt w:val="upperRoman"/></mc:Fallback></mc:AlternateContent><w:numFmt w:val="decimal"/><w:lvlText w:val="[%1]"/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num></w:numbering>"#
     );
     let bytes = docx("<w:p/>", &[], &[("word/numbering.xml", numbering.as_str())]);
-    let mut d = craft_docx::read(&bytes).unwrap();
+    let d = craft_docx::read(&bytes).unwrap();
     let level = d.numbering.level(1, 0).expect("level");
     assert_eq!(level.format, craft_wordmodel::section::NumFormat::Decimal, "the active Choice wins");
     assert_eq!(level.custom_format, None);
@@ -5589,7 +5589,7 @@ fn unsupported_choice_without_fallback_imports_no_numfmt() {
         r#"<w:numbering {W_NS} xmlns:w20="http://schemas.microsoft.com/office/word/2099/wordml"><w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><mc:AlternateContent><mc:Choice Requires="w20"><w:numFmt w:val="upperRoman"/></mc:Choice></mc:AlternateContent><w:numFmt w:val="decimal"/><w:lvlText w:val="[%1]"/></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num></w:numbering>"#
     );
     let bytes = docx("<w:p/>", &[], &[("word/numbering.xml", numbering.as_str())]);
-    let mut d = craft_docx::read(&bytes).unwrap();
+    let d = craft_docx::read(&bytes).unwrap();
     let level = d.numbering.level(1, 0).expect("level");
     assert_eq!(level.format, craft_wordmodel::section::NumFormat::Decimal, "no branch was selected, so nothing imports");
     assert_eq!(level.custom_format, None);
